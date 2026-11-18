@@ -21,4 +21,8 @@ jobs:
           docker build -t flask-coursework .
           docker run --detach --name flask-demo --publish 127.0.0.1:8080:8080 flask-coursework
           trap 'docker rm -f flask-demo >/dev/null' EXIT
-          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8080/
+          if ! curl --fail --silent --show-error --retry 10 --retry-delay 1 \
+              --retry-all-errors --max-time 2 --retry-max-time 20 http://127.0.0.1:8080/; then
+            docker logs flask-demo
+            exit 1
+          fi
